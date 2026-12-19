@@ -620,10 +620,11 @@ function route() {
     if (opener) {
       const { link, y } = opener;
       opener = null;
+      const trigger = link.isConnected ? link : $(`a.${link.classList[0]}[href="${link.hash}"]`);
+      // Restore focus now. A later frame must not take it back from newly opened controls.
+      trigger?.focus({ preventScroll: true });
       requestAnimationFrame(() => {
-        if (dialog.open) return;
-        const trigger = link.isConnected ? link : $(`a.${link.classList[0]}[href="${link.hash}"]`);
-        trigger?.focus({ preventScroll: true });
+        if (dialog.open || (trigger && document.activeElement !== trigger)) return;
         window.scrollTo({ top: y, behavior: 'instant' });
         if (trigger) {
           const rect = trigger.getBoundingClientRect();
