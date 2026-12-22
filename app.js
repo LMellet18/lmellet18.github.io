@@ -303,11 +303,98 @@ collage.addEventListener('pointerleave', () => {
   collage.style.removeProperty('--py');
 });
 
+// Four small figures, drawn to the values printed beside them.
+const figure = (content) => `<svg class="glyph" viewBox="0 0 64 64" aria-hidden="true">${content}</svg>`;
+const glyphs = [
+  // Two discs offset by 9.3% of their diameter overlap with a Dice score of 88.2%.
+  figure('<circle class="fill-leaf" cx="34.4" cy="32" r="26"/><circle class="fill-clay" cx="29.6" cy="32" r="26"/>'),
+  // FBCCA, TRCA and the two TDCA runs, in bits per minute.
+  figure(
+    [10.6, 25.6, 33, 34.2]
+      .map((v, i) => {
+        const tall = (v / 34.2) * 54;
+        return `<path class="${i === 3 ? 'fill-clay' : 'fill-ochre'}" d="M${3 + i * 15.4} ${59 - tall}l11.6 ${i % 2 ? 1 : -1}v${tall + (i % 2 ? -1 : 1)}h-11.6z"/>`;
+      })
+      .join(''),
+  ),
+  figure(
+    '<circle class="ring" cx="32" cy="32" r="24"/><circle class="ring full" cx="32" cy="32" r="24" pathLength="100" stroke-dasharray="96.7 100" transform="rotate(-90 32 32)"/><path class="wire" d="M17 33h7l2.5-3 3 3 3.5-13 4.5 22 3-9h6.5"/>',
+  ),
+  figure(
+    '<path class="wire" d="M12 47 23 16l20 27L54 13"/>' +
+      [
+        [12, 47],
+        [23, 16],
+        [43, 43],
+        [54, 13],
+      ]
+        .map(([x, y], i) => `<circle class="${i === 3 ? 'fill-clay' : 'fill-leaf'}" cx="${x}" cy="${y}" r="7.5"/>`)
+        .join(''),
+  ),
+];
+const unbroken = (text) => text.replace(/(\S[^·]*?) · /g, '<span>$1&nbsp;·</span> ');
+// One line enters and leaves every scene at the same height, so neighbours join up.
+const scene = (content) =>
+  `<svg viewBox="0 0 250 170" aria-hidden="true">${content}</svg>`;
+const wire = (d) => `<path class="wire" pathLength="1" d="${d}"/>`;
+const node = (x, y, r = 7, css = '') => `<circle class="node ${css}" cx="${x}" cy="${y}" r="${r}"/>`;
+// An axial slice: an ellipse pinched where the two hemispheres meet.
+const outline = (cx, cy, size) =>
+  'M' +
+  Array.from({ length: 60 }, (_, i) => {
+    const a = (i / 60) * Math.PI * 2;
+    const r = size * (1 - 0.13 * Math.exp(-((Math.abs(Math.sin(a)) - 1) ** 2) / 0.0016));
+    return (cx + r * Math.cos(a)).toFixed(1) + ',' + (cy + r * 0.86 * Math.sin(a)).toFixed(1);
+  }).join('L') +
+  'Z';
+const scenes = {
+  hardware: scene(
+    wire('M52 92c30 0 24 -34 48 -34 18 0 12 34 34 34') +
+      wire('M196 92H250') +
+      '<path class="fine" d="M147 54v-9m12 9v-9m12 9v-9m12 9v-9M147 139v-9m12 9v-9m12 9v-9m12 9v-9"/>' +
+      '<rect class="chip" x="133" y="55" width="64" height="74" rx="4"/>' +
+      '<path class="etch" d="M144 78v-12h8v12h8v-12h8v12h8v-12h9"/><circle class="etch" cx="146" cy="116" r="2.5"/>' +
+      node(46, 92, 25, 'pale') +
+      node(46, 92, 9),
+  ),
+  signals: scene(wire('M0 92L5 80L12 77L18 87L22 92L26 90L31 78L36 103L41 83L47 107L54 88L62 77L69 85L74 79L79 103L84 95L90 88L96 92c9 0 8 -8 14 -8 5 0 5 8 12 8l6 0 4 6 7 -56 8 74 5 -24h8c9 0 8 -13 16 -13 7 0 7 13 14 13H250')),
+  imaging: scene(
+    wire('M0 92H56') +
+      wire('M196 92H250') +
+      [68, 55, 42, 29, 16].map((size) => `<path class="slice" d="${outline(126, 92, size)}"/>`).join('') +
+      '<path class="lesion" d="M150 66l13 3 7 11-3 13-12 6-13-5-5-13 4-11z"/>',
+  ),
+  code: scene(
+    wire('M0 92H46') +
+      wire('M206 92H250') +
+      '<path class="fine" d="' +
+      [48, 92, 136]
+        .map((y) => `M48 92L100 ${y}M204 92L152 ${y}` + [48, 92, 136].map((z) => `M100 ${y}L152 ${z}`).join(''))
+        .join('') +
+      '"/>' +
+      node(48, 92) +
+      [48, 92, 136].map((y) => node(100, y, 8, 'pale') + node(152, y, 8, 'pale')).join('') +
+      node(152, 48, 8, 'hot') +
+      node(204, 92),
+  ),
+  agents: scene(
+    wire('M0 92H26C52 92 48 48 78 48H92C124 48 122 92 150 92') +
+      wire('M26 92H150') +
+      wire('M26 92C52 92 48 136 78 136H92C124 136 122 92 150 92') +
+      [48, 92, 136].map((y) => `<rect class="node pale" x="74" y="${y - 11}" width="22" height="22" rx="5"/>`).join('') +
+      node(178, 92, 31, 'hot') +
+      '<path class="tick" pathLength="1" d="m163 93 11 11 20-23"/>',
+  ),
+};
+
 let detailModel;
 let opener;
 let items = folio();
 const image = (p, alt = '', lazy = true) =>
   `<img src="assets/prints/${p.mesh}.webp" width="1280" height="1280" ${lazy ? 'loading="lazy"' : ''} alt="${alt}" draggable="false">`;
+// Cut shapes that sit between the coloured sheet and the object.
+const backing = (p) =>
+  `<span class="set ${p.mesh}"><span class="scrap back"><i></i></span><span class="scrap bit"><i></i></span></span>`;
 const detailsList = (rows) =>
   '<dl>' + rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('') + '</dl>';
 function localize() {
@@ -330,8 +417,8 @@ function localize() {
   cover.updateButtons();
   $('#results').innerHTML = highlights()
     .map(
-      ([id, num, a, b]) =>
-        `<a class="result" href="#${id}"><strong>${num}</strong><span>${a}<br>${b}</span></a>`,
+      ([id, num, a, b], i) =>
+        `<a class="result" href="#${id}">${glyphs[i]}<strong>${num}</strong><span>${a}<br>${b}</span></a>`,
     )
     .join('');
   $('#projects').innerHTML = items
@@ -339,24 +426,27 @@ function localize() {
     .map(
       (p, i) =>
         `<a href="#${p.id}" class="card" style="--tint:${p.tint};--size:${p.size}">
-       <span class="visual"><i class="swatch"></i><span class="folio">${fmt(i + 1)}</span>${image(p)}</span>
-       <span class="description"><span><strong>${p.name}</strong><small>${p.subtitle}</small></span>${icon('out')}</span>
+       <span class="visual"><i class="swatch">${backing(p)}</i><span class="folio">${fmt(i + 1)}</span>${image(p)}</span>
+       <span class="description"><span><strong>${p.name}</strong><small>${p.subtitle}</small></span><q>${p.title}</q>${icon('out')}</span>
      </a>`,
     )
     .join('');
   $('#timeline').innerHTML = career()
-    .map(
-      ([id, time, name, role]) =>
-        `<a class="entry" href="#${id}"><small>${time}</small><span><b>${name}</b><i>${role}</i></span>${image(items.find((p) => p.id === id))}${icon('out')}</a>`,
-    )
+    .map(([id, time, name, role]) => {
+      const p = items.find((item) => item.id === id);
+      return `<a class="entry" href="#${id}" style="--tint:${p.tint}"><span><small>${time}</small><b>${name}</b><i>${role}</i></span><span class="token ${p.mesh}"><span class="scrap"><i></i></span>${image(p)}</span>${icon('out')}</a>`;
+    })
     .join('');
   $('#bio').innerHTML =
     `<p class="serif">${t('I study <em>biomedical engineering</em> in Shenzhen. I like following a signal from the sensor that captures it to the decision a model makes.', '我在深圳读<em>生物医学工程</em>。我喜欢顺着信号往下追，从传感器怎样采到它，一直追到模型怎样做出判断。')}</p>
     <p>${icon('pin')}${t('Shenzhen, China', '中国深圳')}</p>`;
-  const expanded = $('#credentials details')?.open;
-  $('#credentials').innerHTML =
-    detailsList(biography()) +
-    `<details ${expanded ? 'open' : ''}><summary>${t('Skills & tools', '技能与工具')}</summary>${detailsList(skills())}</details>`;
+  $('#credentials').innerHTML = detailsList(biography());
+  $('#path').innerHTML = skills()
+    .map(
+      ([id, name, text]) =>
+        `<li class="station ${id}"><div class="scene"><span class="scrap"><i></i></span>${scenes[id]}</div><h4>${name}</h4><p>${unbroken(text)}</p></li>`,
+    )
+    .join('');
   observeCards();
   if (dialog.open) showDetail(location.hash.slice(1), true);
 }
@@ -381,9 +471,21 @@ const cardObserver = new IntersectionObserver(
   },
   { rootMargin: '80px 0px' },
 );
+// Line work waits until enough of it is on screen to be watched.
+const drawObserver = new IntersectionObserver(
+  (rows) => {
+    for (const row of rows)
+      if (row.isIntersecting) {
+        row.target.classList.add('drawn');
+        drawObserver.unobserve(row.target);
+      }
+  },
+  { rootMargin: '0px 0px -18% 0px' },
+);
 function observeCards() {
   cardObserver.disconnect();
   $$('.card,.entry').forEach((el) => cardObserver.observe(el));
+  $$('.results,#path,#contact').forEach((el) => drawObserver.observe(el));
 }
 // Lift the printed object and its cut sheet at different rates.
 $('#projects').addEventListener('pointermove', (e) => {
@@ -413,6 +515,32 @@ $$('[data-view]').forEach(
         );
     }),
 );
+// Mark the chapter being read, and tuck the header away while reading down the page.
+const chapters = $$('main section[id]');
+const spy = new IntersectionObserver(
+  (rows) => {
+    for (const row of rows) {
+      const link = $(`#nav a[href="#${row.target.id}"]`);
+      if (row.isIntersecting) link.setAttribute('aria-current', 'true');
+      else link.removeAttribute('aria-current');
+    }
+  },
+  { rootMargin: '-45% 0px -55% 0px' },
+);
+chapters.forEach((el) => spy.observe(el));
+let lastScroll = window.scrollY;
+window.addEventListener(
+  'scroll',
+  () => {
+    const y = Math.max(0, window.scrollY);
+    if (Math.abs(y - lastScroll) < 6) return;
+    const mast = $('.mast');
+    mast.classList.toggle('away', y > lastScroll && y > 160 && !mast.classList.contains('open'));
+    lastScroll = y;
+  },
+  { passive: true },
+);
+
 function menu(open) {
   $('#toggle').setAttribute('aria-expanded', String(open));
   $('#toggle use').setAttribute('href', open ? '#close' : '#menu');
@@ -475,7 +603,7 @@ function credits() {
     ${t('The meshes were simplified, smoothed, textured and lit for this site. The adapted brain model and its render are shared under the same licence.', '原网格经过简化、平滑、材质处理与打光。改编的脑模型及渲染图使用原许可协议。')}
     <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>.</p>
     <p>${t('Studio lighting by Greg Zaal (CC0). Interactive rendering with', '摄影棚环境光来自 Greg Zaal（CC0）。交互渲染使用')} <a href="assets/three-LICENSE.txt" target="_blank" rel="noopener">Three.js</a>.</p>
-    <p><a href="assets/fonts/serif-OFL.txt" target="_blank" rel="noopener">Instrument Serif</a> &amp; <a href="assets/fonts/sans-OFL.txt" target="_blank" rel="noopener">Instrument Sans</a> · SIL Open Font License 1.1</p>
+    <p><a href="assets/fonts/serif-OFL.txt" target="_blank" rel="noopener">Instrument Serif</a> &amp; <a href="assets/fonts/sans-OFL.txt" target="_blank" rel="noopener">Instrument Sans</a> &amp; <a href="assets/fonts/serif-sc-OFL.txt" target="_blank" rel="noopener">Noto Serif SC</a> · SIL Open Font License 1.1</p>
   </div>`;
 }
 function toggleLarge(enabled, animate = true) {
@@ -536,6 +664,7 @@ function showDetail(id, translating = false) {
     body.innerHTML = `
       <div class="case">
         <div class="theatre" style="--tint:${p.tint}">
+          ${backing(p)}
           <div class="model" data-model="${p.mesh}">
             <div class="surface" tabindex="0" role="group">${image(p, p.object, false)}</div>
           </div>

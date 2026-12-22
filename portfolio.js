@@ -17,6 +17,7 @@ const words = () => ({
   work: t('Selected projects', '精选项目'),
   career: t('Research & experience', '研究与实习'),
   me: t('About me', '关于我'),
+  skills: t('Skills & tools', '技能与工具'),
   touch: t('Get in touch', '联系我'),
   credits: t('Credits', '制作与署名'),
   back: t('Back to top', '回到顶部'),
@@ -54,8 +55,8 @@ function folio() {
       id: 'bitif',
       mesh: 'brain',
       name: 'BiTIF',
-      tint: '#ddab89',
-      size: 1.02,
+      tint: '#e3b394',
+      size: 1.2,
       subtitle: t('3D brain tumour segmentation', '三维脑肿瘤分割'),
       object: t('A brain sculpted from layers of ivory paper', '层叠米白纸张制作的脑部雕塑'),
       role: t('Co-author · Medical imaging', '共同作者 · 医学影像'),
@@ -78,8 +79,8 @@ function folio() {
       id: 'bimassflow',
       mesh: 'scanner',
       name: 'BiMassFlow',
-      tint: '#abb69c',
-      size: 0.84,
+      tint: '#b3bfa1',
+      size: 0.97,
       subtitle: t('Generative brain MRI', '脑部 MRI 合成'),
       object: t('White MRI scanner with a sliding sage-green table', '白色磁共振扫描仪与浅绿色滑动检查床'),
       role: t('Research assistant · Generative AI', '研究助理 · 生成式 AI'),
@@ -102,8 +103,8 @@ function folio() {
       id: 'scope',
       mesh: 'scope',
       name: 'Hands-Free Scope',
-      tint: '#e1c891',
-      size: 1.08,
+      tint: '#ecd49c',
+      size: 1.14,
       subtitle: t('Gaze and muscle control', '眼动与肌电控制'),
       object: t(
         'A metal laparoscope with a ribbed focus ring and optical coupler',
@@ -129,8 +130,8 @@ function folio() {
       id: 'ecg',
       mesh: 'ecg',
       name: t('ECG analysis', '心电分析'),
-      tint: '#aec1bc',
-      size: 1,
+      tint: '#a9c0bc',
+      size: 1.18,
       subtitle: t('Acquisition and rhythm classification', '心电采集与心律分类'),
       object: t('A handheld ECG recorder with two electrode leads', '配有两根电极导线的便携心电仪'),
       role: t('Independent project · Biosignals', '个人项目 · 生理信号'),
@@ -153,8 +154,8 @@ function folio() {
       id: 'sidon',
       mesh: 'sidon',
       name: t('Sidon sets', 'Sidon 集'),
-      tint: '#e2b49b',
-      size: 1.06,
+      tint: '#e9d3b4',
+      size: 1.3,
       subtitle: t('Formal proof in Lean 4', 'Lean 4 形式化证明'),
       object: t(
         'A brass ruler with four pins and six arcs of different lengths',
@@ -180,8 +181,8 @@ function folio() {
       id: 'pilltrack',
       mesh: 'pill',
       name: 'PillTrack',
-      tint: '#c4c6a5',
-      size: 0.84,
+      tint: '#c3c8a4',
+      size: 0.94,
       subtitle: t('Medication tracking app', '用药记录应用'),
       object: t(
         'An amber bottle with a paper PillTrack label and two capsules',
@@ -259,24 +260,11 @@ function biography() {
     ],
   ];
 }
+// Ordered along the path a signal takes, from the sensor to the decision.
 function skills() {
   return [
-    [t('Code', '编程'), 'Python · PyTorch · MONAI · scikit-learn · MATLAB · C · Java · Lean 4 · LaTeX'],
     [
-      t('Imaging', '影像'),
-      t(
-        '3D segmentation and classification, multimodal fusion, rectified flow',
-        '三维分割与分类、多模态融合、整流流模型',
-      ),
-    ],
-    [
-      t('Signals', '信号'),
-      t(
-        'EEG, EMG, EOG, ECG, fNIRS, PPG and HRV, SSVEP decoding and filter design',
-        '脑电、肌电、眼电、心电、近红外光谱、脉搏波、心率变异性、SSVEP 解码与滤波器设计',
-      ),
-    ],
-    [
+      'hardware',
       t('Hardware', '硬件'),
       t(
         'ESP32 and ESP32-S3, analog front ends, Wi-Fi UDP and USB streaming',
@@ -284,6 +272,28 @@ function skills() {
       ),
     ],
     [
+      'signals',
+      t('Signals', '信号'),
+      t(
+        'EEG, EMG, EOG, ECG, fNIRS, PPG and HRV, SSVEP decoding and filter design',
+        '脑电、肌电、眼电、心电、近红外光谱、脉搏波、心率变异性、SSVEP 解码与滤波器设计',
+      ),
+    ],
+    [
+      'imaging',
+      t('Imaging', '影像'),
+      t(
+        '3D segmentation and classification, multimodal fusion, rectified flow',
+        '三维分割与分类、多模态融合、整流流模型',
+      ),
+    ],
+    [
+      'code',
+      t('Code', '编程'),
+      'Python · PyTorch · MONAI · scikit-learn · MATLAB · C · Java · Lean 4 · LaTeX',
+    ],
+    [
+      'agents',
       t('AI agents', '智能体'),
       t(
         'Multi-agent software development with Claude Code and Codex',
